@@ -8,13 +8,25 @@ from .providers import binance_daily, google_trends_weekly, etf_flows_result, co
 from .indicators import trends_score, volume_score, etf_score, cvd_score, price_structure_score
 from .backfill import backfill_btc_history
 from .backtest import run_btc_backtest
+from . import config
+from .portfolio_db import init_portfolio_tables, seed_defaults
+from .routes_v2 import router as v2_router
+from . import scheduler
 
-app=FastAPI(title="Crypto Bottom Confirmation Monitor",version="0.2.0")
+app=FastAPI(title="Crypto Bottom Monitor + Portfolio Advisor",version="0.3.0")
+app.include_router(v2_router)
 ASSETS={"BTC":("Bitcoin","BTCUSDT","bitcoin"),"ETH":("Ethereum","ETHUSDT","ethereum"),"SOL":("Solana","SOLUSDT","solana")}
 
 @app.on_event("startup")
 def startup():
     init()
+    init_portfolio_tables()
+    seed_defaults(config.settings.DEFAULT_HOLDINGS, config.settings.DEFAULT_WATCHLIST)
+    scheduler.start()
+
+@app.on_event("shutdown")
+def shutdown():
+    scheduler.shutdown()
 
 def build_snapshot(asset):
     name,pair,coin=ASSETS[asset]

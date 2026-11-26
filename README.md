@@ -1,5 +1,7 @@
 # Crypto Bottom Confirmation Monitor
 
+> **New in v0.3:** a portfolio advisor (stock + crypto ETF scoring, monthly buy plans, Telegram alerts, TradingView webhooks). See [PORTFOLIO-ADVISOR.md](PORTFOLIO-ADVISOR.md).
+
 Android-first research monitor for BTC, ETH and SOL. This repository contains:
 - Android app (Kotlin + Jetpack Compose) that displays asset scores, signal breakdowns and validation summaries.
 - FastAPI backend that calculates the five-indicator score and serves asset snapshots.
