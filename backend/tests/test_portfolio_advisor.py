@@ -20,6 +20,12 @@ def env(monkeypatch):
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "")
     config.reload()
     from app import portfolio_db as db, market_data as md, analysis
+    from app.dbconn import database_url
+    if database_url():  # running against Postgres: start every test from empty tables
+        with store.conn() as c:
+            for t in ("daily_features", "holdings", "watchlist", "asset_snapshots", "tv_alerts",
+                      "alert_log", "kv_state", "transactions"):
+                c.execute(f"DROP TABLE IF EXISTS {t}")
     store.init()
     db.init_portfolio_tables()
     md.clear_cache()
@@ -194,3 +200,13 @@ def test_daily_and_monthly_messages(env, capsys):
         print("\n----- MONTHLY -----\n" + m["message"])
         print("\n----- DAILY -----\n" + (d["message"] or "(no new signals)"))
         print("\n----- SCORE -----\n" + jobs.fmt_analysis(jobs.analyze("NVDA")))
+
+
+def test_postgres_translation():
+    from app.dbconn import translate
+    assert translate("INSERT OR REPLACE INTO kv_state VALUES(?,?)") == \
+        "INSERT INTO kv_state VALUES(%s,%s) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value"
+    assert translate("INSERT OR IGNORE INTO watchlist VALUES(?,?)") == \
+        "INSERT INTO watchlist VALUES(%s,%s) ON CONFLICT DO NOTHING"
+    assert "SERIAL PRIMARY KEY" in translate("id INTEGER PRIMARY KEY AUTOINCREMENT, price REAL")
+    assert "DOUBLE PRECISION" in translate("price REAL")

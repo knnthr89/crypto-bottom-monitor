@@ -29,7 +29,7 @@ In the service, under **Variables**, add:
 | `APP_SECRET` | a long random string (for example from a password manager) |
 | `PUBLIC_URL` | your Railway domain, e.g. `https://xxx.up.railway.app` |
 | `TELEGRAM_BOT_TOKEN` | the token from BotFather |
-| `DB_PATH` | `/data/monitor.db` (with a Railway Volume mounted at `/data`; **required**, otherwise your holdings are lost on every deploy) |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (add a Railway **Postgres** database first; **required**, otherwise your holdings are lost on every deploy). Alternative: a Railway Volume at `/data` with `DB_PATH=/data/monitor.db` |
 | `MONTHLY_BUDGET` | `1750` |
 | `BASE_CURRENCY` | `CAD` (or `USD`) |
 | `COINGLASS_API_KEY` | you already have this |
