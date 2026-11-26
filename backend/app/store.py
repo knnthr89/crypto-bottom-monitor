@@ -1,10 +1,9 @@
-import os, json
+import sqlite3, os, json
 from contextlib import contextmanager
-from .dbconn import connect
-DB=os.getenv("DB_PATH","monitor.db")  # used only when DATABASE_URL (Postgres) is not set
+DB=os.getenv("DB_PATH","monitor.db")
 @contextmanager
 def conn():
-    c=connect(DB)
+    c=sqlite3.connect(DB)
     try: yield c; c.commit()
     finally: c.close()
 def init():
